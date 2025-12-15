@@ -1,0 +1,17 @@
+{
+  "plugin-data": {
+    "name": "Auto Sitemap",
+    "description": "Erzeugt die sitemap.xml automatisch bei Änderungen an Inhalten."
+  },
+  "autositemap-option-blogpost-in-sitemap": "Blogposts in der Sitemap",
+  "autositemap-option-active": "Aktiviert",
+  "autositemap-option-inactive": "Deaktiviert",
+  "autositemap-option-imclude-static-pages": "Statische Seiten in der Sitemap einbeziehen",
+  "autositemap-option-changefreq-all-entries": "Changefreq für alle Einträge",
+  "autositemap-option-changefreq-all-entries-hint": "z.B. always, hourly, daily, weekly, monthly, yearly, never",
+  "autositemap-option-priority-all-entries": "Priorität für alle Einträge",
+  "autositemap-option-priority-all-entries-hint": "Wert zwischen 0.0 und 1.0, z.B. 0.5",
+  "autositemap-option-manual-sitemap-generation": "Manuelle Sitemap-Erzeugung",
+  "autositemap-option-manual-sitemap-generation-hint": "Klicken Sie auf die Schaltfläche unten, um die sitemap.xml-Datei manuell zu erzeugen.",
+  "autositemap-option-generate-sitemap-button": "Sitemap jetzt erzeugen"
+}
