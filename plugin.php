@@ -1,8 +1,39 @@
 <?php
 
+/**
+ * MIT License
+ *
+ * Copyright (c) 2025 magicmarcy
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/**
+ * Auto Sitemap plugin for Bludit that generates and maintains sitemap.xml.
+ */
 class pluginAutoSitemap extends Plugin
 {
-    // Plugin Einstellungen, die in der Plugin DB gespeichert werden
+    /**
+     * Default plugin configuration values persisted by Bludit.
+     *
+     * @var array<string, string>
+     */
     public $dbFields = array(
         'includePosts'       => 'true',
         'includeStaticPages' => 'true',
@@ -10,7 +41,11 @@ class pluginAutoSitemap extends Plugin
         'priorityDefault'    => '0.5'
     );
 
-    // Optional, falls du spaeter Defaults aendern willst
+    /**
+     * Ensure default configuration is present when values are missing.
+     *
+     * @return void
+     */
     public function init()
     {
         if ($this->getValue('includePosts') === '') {
@@ -27,37 +62,61 @@ class pluginAutoSitemap extends Plugin
         }
     }
 
-    // Wird aufgerufen, nachdem eine Seite erstellt wurde
+    /**
+     * Regenerate sitemap after a page is created.
+     *
+     * @param string $key Page key for the created page.
+     *
+     * @return void
+     */
     public function afterPageCreate($key)
     {
         $this->generateSitemap();
     }
 
-    // Wird aufgerufen, nachdem eine Seite geaendert wurde
+    /**
+     * Regenerate sitemap after a page is modified.
+     *
+     * @param string $key Page key for the modified page.
+     *
+     * @return void
+     */
     public function afterPageModify($key)
     {
         $this->generateSitemap();
     }
 
-    // Wird aufgerufen, nachdem eine Seite geloescht wurde
+    /**
+     * Regenerate sitemap after a page is deleted.
+     *
+     * @param string $key Page key for the deleted page.
+     *
+     * @return void
+     */
     public function afterPageDelete($key)
     {
         $this->generateSitemap();
     }
 
-    // Wird aufgerufen, wenn du im Backend die Plugin Einstellungen speicherst
+    /**
+     * Persist settings and optionally trigger manual sitemap generation.
+     *
+     * @return void
+     */
     public function post()
     {
-        // Zuerst Einstellungen speichern (dbFields)
         parent::post();
 
-        // Wurde der manuelle Button gedrueckt?
         if (isset($_POST['magicSitemapRegenerate'])) {
             $this->generateSitemap();
         }
     }
 
-    // HTML Formular fuer die Plugin Einstellungen im Backend
+    /**
+     * Render the settings form for the plugin in the admin interface.
+     *
+     * @return string HTML markup for the settings form.
+     */
     public function form()
     {
         global $L;
@@ -82,51 +141,25 @@ class pluginAutoSitemap extends Plugin
             $priority = '0.5';
         }
 
-        $html  = '<div class="form-group">';
-        $html .= '<label>' . $L->get('autositemap-option-blogpost-in-sitemap') . '</label>';
-        $html .= '<select name="includePosts" class="form-control">';
-        $html .= '<option value="true"' . ($includePosts === 'true' ? ' selected' : '') . '>' . $L->get('autositemap-option-active') . '</option>';
-        $html .= '<option value="false"' . ($includePosts === 'false' ? ' selected' : '') . '>' . $L->get('autositemap-option-inactive') . '</option>';
-        $html .= '</select>';
-        $html .= '</div>';
+        $viewPath = __DIR__ . '/view/admin-settings.php';
+        if (!file_exists($viewPath)) {
+            return '';
+        }
 
-        $html .= '<div class="form-group">';
-        $html .= '<label>' . $L->get('autositemap-option-imclude-static-pages') . '</label>';
-        $html .= '<select name="includeStaticPages" class="form-control">';
-        $html .= '<option value="true"' . ($includeStatic === 'true' ? ' selected' : '') . '>' . $L->get('autositemap-option-active') . '</option>';
-        $html .= '<option value="false"' . ($includeStatic === 'false' ? ' selected' : '') . '>' . $L->get('autositemap-option-inactive') . '</option>';
-        $html .= '</select>';
-        $html .= '</div>';
-
-        $html .= '<div class="form-group">';
-        $html .= '<label>' . $L->get('autositemap-option-changefreq-all-entries') . '</label>';
-        $html .= '<input type="text" name="changefreq" class="form-control" value="' . htmlspecialchars($changefreq, ENT_QUOTES, 'UTF-8') . '">';
-        $html .= '<p class="text-muted">' . $L->get('autositemap-option-changefreq-all-entries-hint') . '</p>';
-        $html .= '</div>';
-
-        $html .= '<div class="form-group">';
-        $html .= '<label>' . $L->get('autositemap-option-priority-all-entries') . '</label>';
-        $html .= '<input type="text" name="priorityDefault" class="form-control" value="' . htmlspecialchars($priority, ENT_QUOTES, 'UTF-8') . '">';
-        $html .= '<p class="text-muted">' . $L->get('autositemap-option-priority-all-entries-hint') . '</p>';
-        $html .= '</div>';
-
-        // Manueller Schalter
-        $html .= '<hr>';
-        $html .= '<h3>' . $L->get('autositemap-option-manual-sitemap-generation') . '</h3>';
-        $html .= '<p>' . $L->get('autositemap-option-manual-sitemap-generation-hint') . '</p>';
-        $html .= '<button type="submit" name="magicSitemapRegenerate" value="1" class="btn btn-primary">';
-        $html .= $L->get('autositemap-option-generate-sitemap-button');
-        $html .= '</button>';
-
-        return $html;
+        ob_start();
+        include $viewPath;
+        return ob_get_clean();
     }
 
-    // eigentliche Sitemap Generierung
+    /**
+     * Build and write sitemap.xml based on current site content and settings.
+     *
+     * @return void
+     */
     protected function generateSitemap()
     {
         global $pages, $site;
 
-        // Einstellungen lesen
         $includePosts  = ($this->getValue('includePosts') !== 'false');
         $includeStatic = ($this->getValue('includeStaticPages') !== 'false');
 
@@ -140,14 +173,13 @@ class pluginAutoSitemap extends Plugin
             $priority = '0.5';
         }
 
-        // Alle Seiten-Schluessel fuer normale Seiten / Posts laden
-        // published + sticky, keine statics
+        // Load all keys for published and sticky pages (posts).
         $items = $pages->getList(1, -1, true);
         if (empty($items) || !is_array($items)) {
             $items = array();
         }
 
-        // Alle Seiten-Schluessel fuer statische Seiten laden (falls erwuenscht)
+        // Load all keys for static pages when requested.
         $staticItems = array();
         if ($includeStatic) {
             $staticItems = $pages->getList(1, -1, false, true);
@@ -155,12 +187,11 @@ class pluginAutoSitemap extends Plugin
                 $staticItems = array();
             }
         }
-        
 
         $urls  = array();
-        $seen  = array(); // zur Vermeidung von Duplikaten per URL
+        $seen  = array(); // Prevent duplicate URLs.
 
-        // Startseite immer aufnehmen
+        // Always include the homepage.
         $homeUrl = rtrim($site->url(), '/') . '/';
         $urls[] = array(
             'loc'        => $homeUrl,
@@ -170,7 +201,7 @@ class pluginAutoSitemap extends Plugin
         );
         $seen[$homeUrl] = true;
 
-        // 1) Alle normalen Seiten / Blogposts
+        // Include regular pages and blog posts.
         if ($includePosts && !empty($items)) {
             foreach ($items as $key) {
                 $post = new Page($key);
@@ -180,7 +211,7 @@ class pluginAutoSitemap extends Plugin
 
                 $type = $post->type();
 
-                // Nur published oder sticky
+                // Only published or sticky entries belong in the sitemap.
                 if ($type !== 'published' && $type !== 'sticky') {
                     continue;
                 }
@@ -204,7 +235,7 @@ class pluginAutoSitemap extends Plugin
             }
         }
 
-        // 2) Statische Seiten
+        // Include static pages.
         if ($includeStatic && !empty($staticItems)) {
             foreach ($staticItems as $key) {
                 $page = new Page($key);
@@ -231,7 +262,6 @@ class pluginAutoSitemap extends Plugin
             }
         }
 
-        // XML bauen
         $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL;
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . PHP_EOL;
 
@@ -246,10 +276,14 @@ class pluginAutoSitemap extends Plugin
 
         $xml .= '</urlset>' . PHP_EOL;
 
-        // Sitemap ins Root-Verzeichnis schreiben
         file_put_contents(PATH_ROOT . 'sitemap.xml', $xml);
     }
 
+    /**
+     * Display link in admin sidebar for quick access to plugin settings.
+     *
+     * @return string HTML anchor element for the sidebar.
+     */
     public function adminSidebar()
     {
       $pluginName = Text::lowercase(__CLASS__);
@@ -261,6 +295,4 @@ class pluginAutoSitemap extends Plugin
 
       return $html;
     }
-
-
 }

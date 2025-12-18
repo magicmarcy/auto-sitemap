@@ -1,11 +1,11 @@
 {
   "author": "magicmarcy",
   "email": "marcy@posteo.de",
-  "website": "",
-  "version": "1.0",
-  "releaseDate": "2025-11-24",
+  "website": "https://magicmarcy.de",
+  "version": "1.1",
+  "releaseDate": "2025-12-19",
   "license": "MIT",
-  "compatible": "3.14.1",
-  "notes": "Generiert eine sitemap.xml und aktualisiert sie automatisch",
+  "compatible": "3.x",
+  "notes": "Generate sitemap.xml automatically on content changes.",
   "slug": "auto-sitemap"
 }

@@ -4,7 +4,7 @@
     "description": "Generate sitemap.xml automatically on content changes."
   },
   "autositemap-option-blogpost-in-sitemap": "Blogposts in sitemap",
-    "autositemap-option-active": "Active",
+  "autositemap-option-active": "Active",
   "autositemap-option-inactive": "Inactive",
   "autositemap-option-imclude-static-pages": "Include static pages in sitemap",
   "autositemap-option-changefreq-all-entries": "Changefreq for all entries",
